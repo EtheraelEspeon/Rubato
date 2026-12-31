@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://b8b7urakfyusj"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_03x45"]
+font_size = 24
+
+[node name="BeatMapping" type="PanelContainer" unique_id=199290427]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=618078911]
+layout_mode = 2
+
+[node name="TitleBar" type="Label" parent="VBoxContainer" unique_id=709156392]
+layout_mode = 2
+text = "SongTitle"
+label_settings = SubResource("LabelSettings_03x45")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer" unique_id=594060260]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="VBoxContainer/ScrollContainer" unique_id=448540752]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Label" type="Label" parent="VBoxContainer/ScrollContainer/VBoxContainer2" unique_id=868015260]
+layout_mode = 2
+text = "Nominal BPMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/ScrollContainer/VBoxContainer2" unique_id=1621848555]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Label" type="Label" parent="VBoxContainer/ScrollContainer/VBoxContainer2/VBoxContainer" unique_id=560355683]
+layout_mode = 2
+size_flags_vertical = 3
+text = "BeatMap"
+vertical_alignment = 1
+
+[node name="Label2" type="Label" parent="VBoxContainer/ScrollContainer/VBoxContainer2/VBoxContainer" unique_id=1470028622]
+layout_mode = 2
+size_flags_vertical = 3
+text = "Waveform"
+vertical_alignment = 1
+
+[node name="Label2" type="Label" parent="VBoxContainer/ScrollContainer/VBoxContainer2" unique_id=1413516904]
+layout_mode = 2
+text = "Time axis"
