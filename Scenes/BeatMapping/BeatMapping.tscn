@@ -1,14 +1,21 @@
 [gd_scene format=3 uid="uid://b8b7urakfyusj"]
 
+[ext_resource type="Script" uid="uid://b7i23dwubsd4l" path="res://Scenes/BeatMapping/BeatMapping.cs" id="1_jhjf3"]
+[ext_resource type="Script" uid="uid://cjb8cjgl6nupl" path="res://Scenes/BeatMapping/WaveformVisualization.cs" id="1_vvvah"]
+[ext_resource type="AudioStream" uid="uid://dp1we55m6mkv7" path="res://DebugAssets/NotForRedistribution/Perihelion.wav" id="2_yogpg"]
+
 [sub_resource type="LabelSettings" id="LabelSettings_03x45"]
 font_size = 24
 
-[node name="BeatMapping" type="PanelContainer" unique_id=199290427]
+[node name="BeatMapping" type="PanelContainer" unique_id=199290427 node_paths=PackedStringArray("waveformVisualization")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_jhjf3")
+waveformVisualization = NodePath("VBoxContainer/ScrollContainer/VBoxContainer2/VBoxContainer/WaveformVisualization")
+audio = ExtResource("2_yogpg")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=618078911]
 layout_mode = 2
@@ -30,7 +37,7 @@ size_flags_vertical = 3
 
 [node name="Label" type="Label" parent="VBoxContainer/ScrollContainer/VBoxContainer2" unique_id=868015260]
 layout_mode = 2
-text = "Nominal BPMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+text = "Nominal BPM"
 
 [node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/ScrollContainer/VBoxContainer2" unique_id=1621848555]
 layout_mode = 2
@@ -42,11 +49,10 @@ size_flags_vertical = 3
 text = "BeatMap"
 vertical_alignment = 1
 
-[node name="Label2" type="Label" parent="VBoxContainer/ScrollContainer/VBoxContainer2/VBoxContainer" unique_id=1470028622]
+[node name="WaveformVisualization" type="Control" parent="VBoxContainer/ScrollContainer/VBoxContainer2/VBoxContainer" unique_id=1411287396]
 layout_mode = 2
 size_flags_vertical = 3
-text = "Waveform"
-vertical_alignment = 1
+script = ExtResource("1_vvvah")
 
 [node name="Label2" type="Label" parent="VBoxContainer/ScrollContainer/VBoxContainer2" unique_id=1413516904]
 layout_mode = 2
