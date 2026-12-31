@@ -31,25 +31,24 @@ public partial class TimeAxis : Control {
 		QueueRedraw();
 	}
 	public override void _Draw() {
-		const float Ln2 = 0.69314718056f;
-		const float Ln60 = 4.09434456222f;
-		const float Ln80 = 4.38202663467f;
-		const float Ln32 = 3.4657359028f;
+		const int MinClass = -10;
+		const int MaxClass = 10;
 
 		float pixelsPerSecond = globals.PixelsPerSecond();
 
 		// Determine a natural spacing for the tickmarks
 		float targetTicks = Size.X / referenceWidth * targetTickDensity;
 		float targetWidth = Size.X / targetTicks / pixelsPerSecond; // In seconds
-		int widthClass;
-		if(targetWidth > 10) {
-			widthClass = -Mathf.CeilToInt((Mathf.Log(targetWidth) - Ln60) / Ln2);
-		} else if(targetWidth > 1) {
-			widthClass = -Mathf.CeilToInt((Mathf.Log(targetWidth) - Ln80) / Ln2);
-		} else {
-			widthClass = -Mathf.CeilToInt((Mathf.Log(targetWidth) - Ln32) / Ln2);
+		int widthClass = 0;
+		float bestError = float.MaxValue;
+
+		for(int w = MinClass; w <= MaxClass; w++) {
+			float error = Mathf.Abs(SpacingFromWidthClass(w) - targetWidth);
+			if(error < bestError) {
+				bestError = error;
+				widthClass = w;
+			}
 		}
-		if(Mathf.Abs(SpacingFromWidthClass(widthClass + 1) - targetWidth) < Mathf.Abs(SpacingFromWidthClass(widthClass) - targetWidth)) widthClass++;
 		float tickSpacing = SpacingFromWidthClass(widthClass) * pixelsPerSecond;
 
 		if(!displayTime) {
