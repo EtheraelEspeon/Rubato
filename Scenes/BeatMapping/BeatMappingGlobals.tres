@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BeatMappingGlobals" format=3 uid="uid://blrv27c75wxat"]
+
+[ext_resource type="Script" uid="uid://b1n3rkkc08im2" path="res://Scenes/BeatMapping/BeatMappingGlobals.cs" id="1_74uc1"]
+
+[resource]
+script = ExtResource("1_74uc1")
+zoomRange = 6
+metadata/_custom_type_script = "uid://b1n3rkkc08im2"

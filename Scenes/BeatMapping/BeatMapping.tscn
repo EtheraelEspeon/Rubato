@@ -3,18 +3,24 @@
 [ext_resource type="Script" uid="uid://b7i23dwubsd4l" path="res://Scenes/BeatMapping/BeatMapping.cs" id="1_jhjf3"]
 [ext_resource type="Script" uid="uid://cjb8cjgl6nupl" path="res://Scenes/BeatMapping/WaveformVisualization.cs" id="1_vvvah"]
 [ext_resource type="AudioStream" uid="uid://dp1we55m6mkv7" path="res://DebugAssets/NotForRedistribution/Perihelion.wav" id="2_yogpg"]
+[ext_resource type="Resource" uid="uid://blrv27c75wxat" path="res://Scenes/BeatMapping/BeatMappingGlobals.tres" id="4_5k6sa"]
+[ext_resource type="Script" uid="uid://n3gjibdjpea2" path="res://Scenes/BeatMapping/TimeAxis.cs" id="4_yogpg"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_03x45"]
 font_size = 24
 
-[node name="BeatMapping" type="PanelContainer" unique_id=199290427 node_paths=PackedStringArray("waveformVisualization")]
+[sub_resource type="FontVariation" id="FontVariation_rbl1h"]
+
+[node name="BeatMapping" type="PanelContainer" unique_id=199290427 node_paths=PackedStringArray("waveformVisualization", "scrollBox")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_jhjf3")
+globals = ExtResource("4_5k6sa")
 waveformVisualization = NodePath("VBoxContainer/ScrollContainer/VBoxContainer2/VBoxContainer/WaveformVisualization")
+scrollBox = NodePath("VBoxContainer/ScrollContainer")
 audio = ExtResource("2_yogpg")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=618078911]
@@ -49,11 +55,22 @@ size_flags_vertical = 3
 text = "BeatMap"
 vertical_alignment = 1
 
-[node name="WaveformVisualization" type="Control" parent="VBoxContainer/ScrollContainer/VBoxContainer2/VBoxContainer" unique_id=1411287396]
+[node name="WaveformVisualization" type="Control" parent="VBoxContainer/ScrollContainer/VBoxContainer2/VBoxContainer" unique_id=1411287396 node_paths=PackedStringArray("timeAxis")]
 layout_mode = 2
 size_flags_vertical = 3
 script = ExtResource("1_vvvah")
+globals = ExtResource("4_5k6sa")
+timeAxis = NodePath("../../TimeAxis")
 
-[node name="Label2" type="Label" parent="VBoxContainer/ScrollContainer/VBoxContainer2" unique_id=1413516904]
+[node name="TimeAxis" type="Control" parent="VBoxContainer/ScrollContainer/VBoxContainer2" unique_id=476924945]
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
-text = "Time axis"
+size_flags_horizontal = 17
+script = ExtResource("4_yogpg")
+globals = ExtResource("4_5k6sa")
+displayTime = true
+font = SubResource("FontVariation_rbl1h")
+
+[node name="Padding" type="Control" parent="VBoxContainer/ScrollContainer/VBoxContainer2" unique_id=809762324]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
