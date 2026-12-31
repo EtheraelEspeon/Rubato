@@ -22,7 +22,7 @@ public partial class BeatMapping : Control {
 		} else {
 			scrollBox.ProcessMode = ProcessModeEnum.Inherit;
 			shiftHeld = false;
-		}	
+		}
 	}
 
 	public override void _Input(InputEvent @event) {
@@ -32,9 +32,16 @@ public partial class BeatMapping : Control {
 				if (mouse.ButtonIndex == MouseButton.WheelUp) zoomDelta++;
 				if (mouse.ButtonIndex == MouseButton.WheelDown) zoomDelta--;
 				if(zoomDelta != 0) {
+					float mousePos = (scrollBox.GetChild(0) as Container).GetLocalMousePosition().X;
+					mousePos = Mathf.Clamp(mousePos, 0, (scrollBox.GetChild(0) as Container).Size.X);
+					float edgeToMouse = mousePos - scrollBox.ScrollHorizontal; // In pixels
+					mousePos /= globals.PixelsPerSecond(); // Convert from pixels to seconds
+
 					int newZoom = globals.zoomLevel + zoomDelta;
 					newZoom = Mathf.RoundToInt(Mathf.Clamp(newZoom, -globals.zoomRange, globals.zoomRange));
 					globals.zoomLevel = newZoom;
+				
+					scrollBox.ScrollHorizontal = Mathf.RoundToInt(mousePos * globals.PixelsPerSecond() - edgeToMouse);
 				}
 			}
 		}
