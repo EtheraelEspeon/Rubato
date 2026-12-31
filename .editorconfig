@@ -50,3 +50,5 @@ csharp_style_prefer_extended_property_pattern = true
 csharp_style_prefer_method_group_conversion = true
 csharp_style_prefer_readonly_struct = true
 csharp_style_conditional_delegate_call = true
+
+dotnet_diagnostic.IDE1006.severity = none
