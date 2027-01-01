@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://c78tcis0iyfmf"]
+
+[ext_resource type="Shader" uid="uid://dii43h2hpy0qp" path="res://Scenes/BeatMapping/BeatHighlight.gdshader" id="1_utty1"]
+[ext_resource type="Texture2D" uid="uid://csdmm6qfrkqmk" path="res://Art/1x1.png" id="2_pro0c"]
+
+[sub_resource type="Gradient" id="Gradient_qmyxl"]
+offsets = PackedFloat32Array(0, 0.8202247, 1)
+colors = PackedColorArray(0.92583245, 0.25232428, 0.24737838, 1, 0.75368977, 0.67690486, 0.14881659, 1, 0.28378043, 0.7861387, 0.1444791, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_83n8h"]
+gradient = SubResource("Gradient_qmyxl")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hmpdt"]
+shader = ExtResource("1_utty1")
+shader_parameter/gradient = SubResource("GradientTexture1D_83n8h")
+shader_parameter/maxAlpha = 0.5
+
+[node name="BeatHighlight" type="TextureRect" unique_id=1244694226]
+material = SubResource("ShaderMaterial_hmpdt")
+offset_right = 1.0
+offset_bottom = 1.0
+texture = ExtResource("2_pro0c")

@@ -50,7 +50,15 @@ public partial class BeatMappingGlobals : Resource {
 	public float PixelsPerSecond() {
 		return PixelsPerSecond(zoomLevel);
 	}
+	
+	(float baseZoom, float zoomFactor, float zoomLevel, float pixelsPerSecond) pixelsPerSecondCache;
 	public float PixelsPerSecond(float zoomLevel) {
-		return baseZoom * Mathf.Pow(zoomFactor, zoomLevel);
+		if (
+			zoomLevel != pixelsPerSecondCache.zoomLevel ||
+			zoomFactor != pixelsPerSecondCache.zoomFactor ||
+			baseZoom != pixelsPerSecondCache.baseZoom
+		) pixelsPerSecondCache = (baseZoom, zoomFactor, zoomLevel, baseZoom * Mathf.Pow(zoomFactor, zoomLevel));
+
+		return pixelsPerSecondCache.pixelsPerSecond;
 	}
 }
