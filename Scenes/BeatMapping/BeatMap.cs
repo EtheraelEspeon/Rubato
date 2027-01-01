@@ -29,11 +29,10 @@ public partial class BeatMap : Control {
 				PositionBeatMarkerIcon(b);
 			}	
 		};
+		globals.zoomChanged += UpdateBeatHighlight;
 	}
 
-	public override void _Process(double delta) {
-		float pixelsPerSecond = globals.PixelsPerSecond();
-		
+	private void UpdateBeatHighlight() {
 		if(beats.Count >= 3) {
 			List<float> deltas = new(beats.Count - 1);
 			float mean = 0;
@@ -54,8 +53,8 @@ public partial class BeatMap : Control {
 
 			float mu = beats.Last().Value.time + mean;
 
-			beatHighlight.Size = new Vector2(stddev * pixelsPerSecond, (GetParent() as Control).Size.Y);
-			beatHighlight.Position = new Vector2(mu * pixelsPerSecond, 0);
+			beatHighlight.Size = new Vector2(stddev * globals.PixelsPerSecond(), (GetParent() as Control).Size.Y);
+			beatHighlight.Position = new Vector2(mu * globals.PixelsPerSecond(), 0);
 			beatHighlight.Visible = true;
 		} else {
 			beatHighlight.Visible = false;
@@ -71,11 +70,15 @@ public partial class BeatMap : Control {
 			if(mouse.ButtonIndex == MouseButton.Left && hoveredMarker == null) {
 				float mouseTime = GetLocalMousePosition().X / globals.PixelsPerSecond();
 				beats.Add(mouseTime, NewBeatMarker(mouseTime));
+				
+				UpdateBeatHighlight();
 				GetViewport().SetInputAsHandled();
 			} else if(mouse.ButtonIndex == MouseButton.Right && hoveredMarker != null) {
 				hoveredMarker.icon.QueueFree();
 				beats.Remove(hoveredMarker.time);
 				hoveredMarker = null;
+
+				UpdateBeatHighlight();
 				GetViewport().SetInputAsHandled();
 			}
 		}
