@@ -6,8 +6,10 @@ public partial class WaveformVisualization : Control {
 	[ExportGroup("References")]
 	[Export] public BeatMappingGlobals globals;
 	[Export] public TimeAxis timeAxis;
+	[Export] public Control padding;
 	[ExportGroup("Properties")]
 	[Export] public Color color = Colors.Red;
+	[Export] public float extraWidth = 100;
 
 	private AudioStream audio = null;
 	private float[][] amplitude; // Downsampled into amplitude per pixel at different zoom levels
@@ -74,6 +76,7 @@ public partial class WaveformVisualization : Control {
 		this.audio = audio;
 
 		CustomMinimumSize = Vector2.Right * Mathf.CeilToInt(globals.PixelsPerSecond() * (float)duration);
+		padding.CustomMinimumSize = CustomMinimumSize + Vector2.Right * extraWidth;
 		QueueRedraw();
 
 		timeAxis.DisplayDuration((float)duration);

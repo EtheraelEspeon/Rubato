@@ -8,19 +8,40 @@ public partial class BeatMapping : Control {
 	[Export] public WaveformVisualization waveformVisualization;
 	[Export] public ScrollContainer scrollBox;
 	[Export] public Label titleBar;
+	[Export] public BaseButton playhead;
+	[Export] public Control playbar;
 	[ExportGroup("Properties")]
 	[Export] public AudioStream audio;
 
 	private bool shiftHeld = false;
 	private int scrollLock;
+
 	private bool playing = false;
+	private double time = 0;
+	private Vector2 dragMouseStart;
+	private float dragPlayheadStart;
+	private bool dragging;
+	private int appliedScrollLockDelta;
 
 	public override void _Ready() {
 		titleBar.Text = audio.ResourcePath.GetFile();
 		waveformVisualization.DisplayWaveform(audio);
+
+		playhead.ButtonDown += () => {
+			playing = false;
+			dragging = true;
+			dragMouseStart = waveformVisualization.GetLocalMousePosition();
+			dragPlayheadStart = playhead.Position.X;
+		};
+		playhead.ButtonUp += () => {
+			dragging = false;
+			time = playhead.Position.X / globals.PixelsPerSecond();
+		};
 	}
 
 	public override void _Process(double delta) {
+		playbar.Size = playbar.Size with {Y = playhead.GetParent<Control>().Size.Y + waveformVisualization.GetParent<Control>().Size.Y};
+		
 		if(Input.IsKeyPressed(Key.Shift)) {
 			if(!shiftHeld) scrollLock = scrollBox.ScrollHorizontal;
 			shiftHeld = true;
@@ -29,11 +50,19 @@ public partial class BeatMapping : Control {
 		}
 
 		if(shiftHeld) {
+			appliedScrollLockDelta = scrollLock - scrollBox.ScrollHorizontal;
 			scrollBox.ScrollHorizontal = scrollLock;
-			GD.Print($"Set scroll to {scrollLock}");
-		}
+		} else appliedScrollLockDelta = 0;
 
 		if(playing) {
+			time += delta;
+			time = Mathf.Clamp(time, 0, audio.GetLength());
+		}
+
+		if(dragging) {
+			playhead.Position = playhead.Position with {X = Mathf.Clamp(dragPlayheadStart + (waveformVisualization.GetLocalMousePosition().X - dragMouseStart.X) + appliedScrollLockDelta, 0, waveformVisualization.CustomMinimumSize.X)};
+		} else {
+			playhead.Position = playhead.Position with {X = (float)time * globals.PixelsPerSecond()};
 		}
 	}
 
@@ -56,8 +85,11 @@ public partial class BeatMapping : Control {
 				}
 			}
 		} else if(@event is InputEventKey key) {
-			if(key.IsPressed() && key.Keycode == Key.Space) {
-				playing = !playing;	
+			if(key.IsPressed() && key.Keycode == Key.Space && dragging == false) {
+				playing = !playing;
+				if(playing && shiftHeld) {
+					time = 0;
+				}
 			}
 		}
 	}
