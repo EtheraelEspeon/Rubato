@@ -10,17 +10,23 @@ public partial class BeatMapping : Control {
 	[Export] public BeatMap beatMap;
 	[Export] public ScrollContainer scrollBox;
 	[Export] public Label titleBar;
+	[Export] public BaseButton playheadGutter;
 	[Export] public BaseButton playhead;
 	[Export] public Control playbar;
 	[Export] public AudioStreamPlayer player;
 	[ExportGroup("Properties")]
 	[Export] public AudioStream audio;
+	[Export] public Color playheadColor;
+	[Export] public Color playheadFollowColor;
 
 	private bool shiftHeld = false;
 	private int scrollLock;
 
 	private bool playing = false;
-	private double time = 0;
+	private bool followingPlayhead = false;
+	private bool scrolling = false;
+	private int followOffset;
+	private double playheadTime = 0;
 	private Vector2 dragMouseStart;
 	private float dragPlayheadStart;
 	private bool dragging;
@@ -40,7 +46,12 @@ public partial class BeatMapping : Control {
 		};
 		playhead.ButtonUp += () => {
 			dragging = false;
-			time = playhead.Position.X / globals.PixelsPerSecond();
+			playheadTime = playhead.Position.X / globals.PixelsPerSecond();
+		};
+
+		playheadGutter.Pressed += () => {
+			playheadTime = playheadGutter.GetLocalMousePosition().X / globals.PixelsPerSecond();
+			player.Play((float)playheadTime);
 		};
 	}
 
@@ -61,49 +72,68 @@ public partial class BeatMapping : Control {
 
 		if(playing) {
 			foreach(var t in beatMap.beats.Keys) {
-				if(time <= t && time + delta >= t) AddChild(metronomeClick.Instantiate());
+				if(playheadTime <= t && playheadTime + delta >= t) AddChild(metronomeClick.Instantiate());
 			}
 
-			time += delta;
+			playheadTime += delta;
 
-			time = Mathf.Clamp(time, 0, audio.GetLength());
+			playheadTime = Mathf.Clamp(playheadTime, 0, audio.GetLength());
 		}
 
 		if(dragging) {
 			playhead.Position = playhead.Position with {X = Mathf.Clamp(dragPlayheadStart + (waveformVisualization.GetLocalMousePosition().X - dragMouseStart.X) + appliedScrollLockDelta, 0, waveformVisualization.CustomMinimumSize.X)};
 		} else {
-			playhead.Position = playhead.Position with {X = (float)time * globals.PixelsPerSecond()};
+			playhead.Position = playhead.Position with {X = (float)playheadTime * globals.PixelsPerSecond()};
+		}
+
+		if(followingPlayhead && playing) {
+			if(!scrolling) {
+				scrollBox.ScrollHorizontal = Mathf.RoundToInt(playhead.Position.X) - followOffset;
+			} else {
+				followOffset = Mathf.RoundToInt(playhead.Position.X) - scrollBox.ScrollHorizontal;
+				scrolling = false;
+			}
 		}
 	}
 
 	public override void _Input(InputEvent @event) {
 		if(@event is InputEventMouseButton mouse) {
-			if(shiftHeld && mouse.IsPressed()) {
-				int zoomDelta = 0;
-				if (mouse.ButtonIndex == MouseButton.WheelUp && globals.zoomLevel < globals.zoomRange) zoomDelta++;
-				if (mouse.ButtonIndex == MouseButton.WheelDown && globals.zoomLevel > -globals.zoomRange) zoomDelta--;
-				if(zoomDelta != 0) {
-					float mousePos = (scrollBox.GetChild(0) as Container).GetLocalMousePosition().X;
-					mousePos = Mathf.Clamp(mousePos, 0, (scrollBox.GetChild(0) as Container).Size.X);
-					float edgeToMouse = mousePos - scrollBox.ScrollHorizontal; // In pixels
-					mousePos /= globals.PixelsPerSecond(); // Convert from pixels to seconds
+			if(mouse.IsPressed()) {
+				if(shiftHeld) {
+					int zoomDelta = 0;
+					if (mouse.ButtonIndex == MouseButton.WheelUp && globals.zoomLevel < globals.zoomRange) zoomDelta++;
+					if (mouse.ButtonIndex == MouseButton.WheelDown && globals.zoomLevel > -globals.zoomRange) zoomDelta--;
+					if(zoomDelta != 0) {
+						float mousePos = (scrollBox.GetChild(0) as Container).GetLocalMousePosition().X;
+						mousePos = Mathf.Clamp(mousePos, 0, (scrollBox.GetChild(0) as Container).Size.X);
+						float edgeToMouse = mousePos - scrollBox.ScrollHorizontal; // In pixels
+						mousePos /= globals.PixelsPerSecond(); // Convert from pixels to seconds
 
-					globals.zoomLevel += zoomDelta;
-				
-					scrollLock = Mathf.RoundToInt(mousePos * globals.PixelsPerSecond() - edgeToMouse);
-					scrollBox.ScrollHorizontal = scrollLock;
+						globals.zoomLevel += zoomDelta;
+					
+						scrollLock = Mathf.RoundToInt(mousePos * globals.PixelsPerSecond() - edgeToMouse);
+						scrollBox.ScrollHorizontal = scrollLock;
+					}
+				} else if(followingPlayhead && playing) {
+					if (mouse.ButtonIndex == MouseButton.WheelUp) scrolling = true;
+					if (mouse.ButtonIndex == MouseButton.WheelDown) scrolling = true;
 				}
 			}
 		} else if(@event is InputEventKey key) {
 			if(key.IsPressed() && key.Keycode == Key.Space && dragging == false) {
 				playing = !playing;
 				if(playing && shiftHeld) {
-					time = 0;
+					playheadTime = 0;
 				}
 
 				if(playing) {
-					player.Play((float)time);
+					player.Play((float)playheadTime);
 				} else player.Stop();
+			}
+			if(key.IsPressed() && key.Keycode == Key.F) {
+				followingPlayhead = !followingPlayhead;
+				followOffset = Mathf.RoundToInt(playhead.Position.X) - scrollBox.ScrollHorizontal;
+				playhead.Modulate = followingPlayhead ? playheadFollowColor : playheadColor;
 			}
 		}
 	}
