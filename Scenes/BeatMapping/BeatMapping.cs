@@ -51,7 +51,7 @@ public partial class BeatMapping : Control {
 
 		playheadGutter.Pressed += () => {
 			playheadTime = playheadGutter.GetLocalMousePosition().X / globals.PixelsPerSecond();
-			player.Play((float)playheadTime);
+			if(playing) player.Play((float)playheadTime);
 		};
 	}
 
