@@ -4,12 +4,15 @@ using Godot;
 public partial class BeatMapping : Control {
 
 	[ExportGroup("References")]
+	[Export] public PackedScene metronomeClick;
 	[Export] public BeatMappingGlobals globals;
 	[Export] public WaveformVisualization waveformVisualization;
+	[Export] public BeatMap beatMap;
 	[Export] public ScrollContainer scrollBox;
 	[Export] public Label titleBar;
 	[Export] public BaseButton playhead;
 	[Export] public Control playbar;
+	[Export] public AudioStreamPlayer player;
 	[ExportGroup("Properties")]
 	[Export] public AudioStream audio;
 
@@ -26,9 +29,11 @@ public partial class BeatMapping : Control {
 	public override void _Ready() {
 		titleBar.Text = audio.ResourcePath.GetFile();
 		waveformVisualization.DisplayWaveform(audio);
+		player.Stream = audio;
 
 		playhead.ButtonDown += () => {
 			playing = false;
+			player.Stop();
 			dragging = true;
 			dragMouseStart = waveformVisualization.GetLocalMousePosition();
 			dragPlayheadStart = playhead.Position.X;
@@ -55,7 +60,12 @@ public partial class BeatMapping : Control {
 		} else appliedScrollLockDelta = 0;
 
 		if(playing) {
+			foreach(var t in beatMap.beats.Keys) {
+				if(time <= t && time + delta >= t) AddChild(metronomeClick.Instantiate());
+			}
+
 			time += delta;
+
 			time = Mathf.Clamp(time, 0, audio.GetLength());
 		}
 
@@ -90,6 +100,10 @@ public partial class BeatMapping : Control {
 				if(playing && shiftHeld) {
 					time = 0;
 				}
+
+				if(playing) {
+					player.Play((float)time);
+				} else player.Stop();
 			}
 		}
 	}

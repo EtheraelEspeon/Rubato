@@ -12,7 +12,7 @@ public partial class BeatMap : Control {
 	[Export] float maxBeatProximity = 0.01f;
 	[Export] float markerWidth = 7f;
 
-	private class BeatMarker : IComparable<BeatMarker> {
+	public class BeatMarker : IComparable<BeatMarker> {
 		public Control icon;
 		public float time;
 
@@ -20,7 +20,7 @@ public partial class BeatMap : Control {
 			return time.CompareTo(other.time);
 		}
 	}
-	private SortedList<float, BeatMarker> beats = new();
+	public SortedList<float, BeatMarker> beats = new();
 	private BeatMarker hoveredMarker = null;
 
 	public override void _Ready() {
