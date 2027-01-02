@@ -119,6 +119,10 @@ size_flags_vertical = 3
 script = ExtResource("4_ckk2o")
 globals = ExtResource("4_5k6sa")
 beatHighlight = NodePath("BeatHighlight")
+markerWidth = 5.0
+markerHitboxWidth = 40.0
+beatMarkerColor = Color(0.6156863, 0.6156863, 0.6156863, 1)
+hoveredBeatMarkerColor = Color(1, 1, 1, 1)
 
 [node name="BeatHighlight" type="ColorRect" parent="VBoxContainer/ScrollContainer/VBoxContainer2/VBoxContainer/BeatMap" unique_id=1988420938]
 visible = false
@@ -133,6 +137,7 @@ mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 3
+mouse_filter = 2
 script = ExtResource("1_vvvah")
 globals = ExtResource("4_5k6sa")
 timeAxis = NodePath("../../TimeAxis")

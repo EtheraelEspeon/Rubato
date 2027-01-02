@@ -9,8 +9,10 @@ public partial class BeatMap : Control {
 	[Export] BeatMappingGlobals globals;
 	[Export] Control beatHighlight;
 	[ExportGroup("Properties")]
-	[Export] float maxBeatProximity = 0.01f;
 	[Export] float markerWidth = 7f;
+	[Export] float markerHitboxWidth = 30;
+	[Export] Color beatMarkerColor;
+	[Export] Color hoveredBeatMarkerColor;
 
 	public class BeatMarker : IComparable<BeatMarker> {
 		public Control icon;
@@ -74,11 +76,7 @@ public partial class BeatMap : Control {
 				UpdateBeatHighlight();
 				GetViewport().SetInputAsHandled();
 			} else if(mouse.ButtonIndex == MouseButton.Right && hoveredMarker != null) {
-				hoveredMarker.icon.QueueFree();
-				beats.Remove(hoveredMarker.time);
-				hoveredMarker = null;
-
-				UpdateBeatHighlight();
+				RemoveBeatMarker(hoveredMarker);
 				GetViewport().SetInputAsHandled();
 			}
 		}
@@ -87,15 +85,40 @@ public partial class BeatMap : Control {
 	private BeatMarker NewBeatMarker(float time) {
 		var b = new BeatMarker { time = time };
 		b.icon = new ColorRect();
+		b.icon.Modulate = beatMarkerColor;
 		AddChild(b.icon);
 		b.icon.Size = new Vector2(markerWidth, (GetParent() as Control).Size.Y);
 		b.icon.ZIndex = 1;
+
+		var hitbox = new Control();
+		b.icon.AddChild(hitbox);
+		hitbox.Size = b.icon.Size with {X = markerHitboxWidth};
+		hitbox.Position = new Vector2(-markerHitboxWidth / 2, 0);
+
 		PositionBeatMarkerIcon(b);
 		
-		b.icon.MouseEntered += () => { hoveredMarker = b; };
-		b.icon.MouseExited += () => { if(hoveredMarker == b) hoveredMarker = null; };
+		hitbox.MouseEntered += () => { 
+			if(Input.IsMouseButtonPressed(MouseButton.Right)) RemoveBeatMarker(b);
+			else {
+				hoveredMarker = b;
+				b.icon.Modulate = hoveredBeatMarkerColor;
+			}
+		};
+		hitbox.MouseExited += () => { 
+			if(hoveredMarker == b) {
+				hoveredMarker = null;
+				b.icon.Modulate = beatMarkerColor;
+			}
+		};
 
 		return b;
+	}
+	private void RemoveBeatMarker(BeatMarker b) {
+		b.icon.QueueFree();
+		beats.Remove(b.time);
+		if(b == hoveredMarker) hoveredMarker = null;
+		
+		UpdateBeatHighlight();
 	}
 	private void PositionBeatMarkerIcon(BeatMarker beat) {
 		beat.icon.Position = new Vector2(beat.time * globals.PixelsPerSecond() - markerWidth / 2, 0);
