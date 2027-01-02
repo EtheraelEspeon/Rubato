@@ -4,7 +4,6 @@ using Godot;
 public partial class BeatMapping : Control {
 
 	[ExportGroup("References")]
-	[Export] public PackedScene metronomeClick;
 	[Export] public BeatMappingGlobals globals;
 	[Export] public WaveformVisualization waveformVisualization;
 	[Export] public BeatMap beatMap;
@@ -13,7 +12,8 @@ public partial class BeatMapping : Control {
 	[Export] public BaseButton playheadGutter;
 	[Export] public BaseButton playhead;
 	[Export] public Control playbar;
-	[Export] public AudioStreamPlayer player;
+	[Export] public AudioStreamPlayer musicPlayer;
+	[Export] public AudioStreamPlayer metronomeClickPlayer;
 	[ExportGroup("Properties")]
 	[Export] public AudioStream audio;
 	[Export] public Color playheadColor;
@@ -25,6 +25,7 @@ public partial class BeatMapping : Control {
 	private bool playing = false;
 	private bool followingPlayhead = false;
 	private bool scrolling = false;
+	private bool shouldGrabPlayhead = false;
 	private int followOffset;
 	private double playheadTime = 0;
 	private Vector2 dragMouseStart;
@@ -35,24 +36,34 @@ public partial class BeatMapping : Control {
 	public override void _Ready() {
 		titleBar.Text = audio.ResourcePath.GetFile();
 		waveformVisualization.DisplayWaveform(audio);
-		player.Stream = audio;
+		musicPlayer.Stream = audio;
 
 		playhead.ButtonDown += () => {
-			playing = false;
-			player.Stop();
-			dragging = true;
-			dragMouseStart = waveformVisualization.GetLocalMousePosition();
-			dragPlayheadStart = playhead.Position.X;
+			GrabPlayhead();
 		};
 		playhead.ButtonUp += () => {
-			dragging = false;
-			playheadTime = playhead.Position.X / globals.PixelsPerSecond();
+			DropPlayhead();
 		};
 
-		playheadGutter.Pressed += () => {
+		playheadGutter.ButtonDown += () => {
 			playheadTime = playheadGutter.GetLocalMousePosition().X / globals.PixelsPerSecond();
-			if(playing) player.Play((float)playheadTime);
+			if(playing) musicPlayer.Play((float)playheadTime);
+			else shouldGrabPlayhead = true;
 		};
+		playheadGutter.ButtonUp += () => {
+			if(dragging) DropPlayhead();
+		};
+	}
+	private void GrabPlayhead() {
+		playing = false;
+		musicPlayer.Stop();
+		dragging = true;
+		dragMouseStart = waveformVisualization.GetLocalMousePosition();
+		dragPlayheadStart = playhead.Position.X;
+	}
+	private void DropPlayhead() {
+		dragging = false;
+		playheadTime = playhead.Position.X / globals.PixelsPerSecond();
 	}
 
 	public override void _Process(double delta) {
@@ -72,7 +83,7 @@ public partial class BeatMapping : Control {
 
 		if(playing) {
 			foreach(var t in beatMap.beats.Keys) {
-				if(playheadTime <= t && playheadTime + delta >= t) AddChild(metronomeClick.Instantiate());
+				if(playheadTime <= t && playheadTime + delta >= t) PlayMetronomeClick();
 			}
 
 			playheadTime += delta;
@@ -84,6 +95,10 @@ public partial class BeatMapping : Control {
 			playhead.Position = playhead.Position with {X = Mathf.Clamp(dragPlayheadStart + (waveformVisualization.GetLocalMousePosition().X - dragMouseStart.X) + appliedScrollLockDelta, 0, waveformVisualization.CustomMinimumSize.X)};
 		} else {
 			playhead.Position = playhead.Position with {X = (float)playheadTime * globals.PixelsPerSecond()};
+		}
+		if(shouldGrabPlayhead) { // Grab the playhead after positioning it according to the playhead time
+			GrabPlayhead();
+			shouldGrabPlayhead = false;
 		}
 
 		if(followingPlayhead && playing) {
@@ -128,16 +143,21 @@ public partial class BeatMapping : Control {
 					}
 
 					if(playing) {
-						player.Play((float)playheadTime);
-					} else player.Stop();
+						musicPlayer.Play((float)playheadTime);
+					} else musicPlayer.Stop();
 				} else if(key.Keycode == Key.F) {
 					followingPlayhead = !followingPlayhead;
 					followOffset = Mathf.RoundToInt(playhead.Position.X) - scrollBox.ScrollHorizontal;
 					playhead.Modulate = followingPlayhead ? playheadFollowColor : playheadColor;
 				} else if(key.Keycode == Key.R) {
 					beatMap.AddBeatMarker((float)playheadTime);
+					PlayMetronomeClick();
 				}
 			}
 		}
+	}
+
+	private void PlayMetronomeClick() {
+		if(!metronomeClickPlayer.IsPlaying()) metronomeClickPlayer.Play();
 	}
 }

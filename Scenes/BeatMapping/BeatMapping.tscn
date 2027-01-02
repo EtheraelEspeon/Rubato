@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b7i23dwubsd4l" path="res://Scenes/BeatMapping/BeatMapping.cs" id="1_jhjf3"]
 [ext_resource type="Script" uid="uid://cjb8cjgl6nupl" path="res://Scenes/BeatMapping/WaveformVisualization.cs" id="1_vvvah"]
-[ext_resource type="PackedScene" uid="uid://xyvxck7ont4l" path="res://Scenes/BeatMapping/MetronomeClick.tscn" id="2_83n8h"]
+[ext_resource type="AudioStream" uid="uid://cb5ck1oyumerm" path="res://Art/MetronomeClick.ogg" id="2_m8a1h"]
 [ext_resource type="AudioStream" uid="uid://dp1we55m6mkv7" path="res://DebugAssets/NotForRedistribution/Perihelion.wav" id="2_yogpg"]
 [ext_resource type="Resource" uid="uid://blrv27c75wxat" path="res://Scenes/BeatMapping/BeatMappingGlobals.tres" id="4_5k6sa"]
 [ext_resource type="Script" uid="uid://vkal8o5valnr" path="res://Scenes/BeatMapping/BeatMap.cs" id="4_ckk2o"]
@@ -34,14 +34,13 @@ shader_parameter/maxAlpha = 1.0
 
 [sub_resource type="FontVariation" id="FontVariation_rbl1h"]
 
-[node name="BeatMapping" type="PanelContainer" unique_id=199290427 node_paths=PackedStringArray("waveformVisualization", "beatMap", "scrollBox", "titleBar", "playheadGutter", "playhead", "playbar", "player")]
+[node name="BeatMapping" type="PanelContainer" unique_id=199290427 node_paths=PackedStringArray("waveformVisualization", "beatMap", "scrollBox", "titleBar", "playheadGutter", "playhead", "playbar", "musicPlayer", "metronomeClickPlayer")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_jhjf3")
-metronomeClick = ExtResource("2_83n8h")
 globals = ExtResource("4_5k6sa")
 waveformVisualization = NodePath("VBoxContainer/ScrollContainer/ScrollingPane/Workspace/WaveformVisualization")
 beatMap = NodePath("VBoxContainer/ScrollContainer/ScrollingPane/Workspace/BeatMap")
@@ -50,7 +49,8 @@ titleBar = NodePath("VBoxContainer/TitleBar")
 playheadGutter = NodePath("VBoxContainer/ScrollContainer/ScrollingPane/PlayheadGutter")
 playhead = NodePath("VBoxContainer/ScrollContainer/ScrollingPane/PlayheadGutter/Playhead")
 playbar = NodePath("VBoxContainer/ScrollContainer/ScrollingPane/PlayheadGutter/Playhead/Playbar")
-player = NodePath("AudioStreamPlayer")
+musicPlayer = NodePath("MusicPlayer")
+metronomeClickPlayer = NodePath("MetronomeClick")
 audio = ExtResource("2_yogpg")
 playheadColor = Color(0.5019608, 0.78431374, 0.98039216, 1)
 playheadFollowColor = Color(0.5921569, 0.37254903, 1, 1)
@@ -82,7 +82,6 @@ custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 focus_mode = 0
 theme = SubResource("Theme_83n8h")
-action_mode = 0
 
 [node name="Playhead" type="TextureButton" parent="VBoxContainer/ScrollContainer/ScrollingPane/PlayheadGutter" unique_id=1635120692]
 modulate = Color(0.5019608, 0.78431374, 0.98039216, 1)
@@ -157,4 +156,8 @@ font = SubResource("FontVariation_rbl1h")
 custom_minimum_size = Vector2(0, 5)
 layout_mode = 2
 
-[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=64910936]
+[node name="MusicPlayer" type="AudioStreamPlayer" parent="." unique_id=64910936]
+
+[node name="MetronomeClick" type="AudioStreamPlayer" parent="." unique_id=1471249364]
+stream = ExtResource("2_m8a1h")
+volume_db = 12.0
