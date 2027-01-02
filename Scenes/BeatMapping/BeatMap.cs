@@ -99,6 +99,7 @@ public partial class BeatMap : Control {
 		};
 		b.icon.Modulate = beatMarkerColor;
 		AddChild(b.icon);
+		b.icon.Position = new Vector2(-markerWidth / 2, 0);
 		b.icon.Size = new Vector2(markerWidth, (GetParent() as Control).Size.Y);
 		b.icon.ZIndex = 1;
 
