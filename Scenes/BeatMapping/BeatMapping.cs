@@ -120,20 +120,23 @@ public partial class BeatMapping : Control {
 				}
 			}
 		} else if(@event is InputEventKey key) {
-			if(key.IsPressed() && key.Keycode == Key.Space && dragging == false) {
-				playing = !playing;
-				if(playing && shiftHeld) {
-					playheadTime = 0;
-				}
+			if(key.IsPressed()) {
+				if(key.Keycode == Key.Space && dragging == false) {
+					playing = !playing;
+					if(playing && shiftHeld) {
+						playheadTime = 0;
+					}
 
-				if(playing) {
-					player.Play((float)playheadTime);
-				} else player.Stop();
-			}
-			if(key.IsPressed() && key.Keycode == Key.F) {
-				followingPlayhead = !followingPlayhead;
-				followOffset = Mathf.RoundToInt(playhead.Position.X) - scrollBox.ScrollHorizontal;
-				playhead.Modulate = followingPlayhead ? playheadFollowColor : playheadColor;
+					if(playing) {
+						player.Play((float)playheadTime);
+					} else player.Stop();
+				} else if(key.Keycode == Key.F) {
+					followingPlayhead = !followingPlayhead;
+					followOffset = Mathf.RoundToInt(playhead.Position.X) - scrollBox.ScrollHorizontal;
+					playhead.Modulate = followingPlayhead ? playheadFollowColor : playheadColor;
+				} else if(key.Keycode == Key.R) {
+					beatMap.AddBeatMarker((float)playheadTime);
+				}
 			}
 		}
 	}

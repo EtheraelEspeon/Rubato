@@ -9,6 +9,7 @@ public partial class BeatMap : Control {
 	[Export] BeatMappingGlobals globals;
 	[Export] Control beatHighlight;
 	[ExportGroup("Properties")]
+	[Export] float maximumBeatProximity = 0.01f;
 	[Export] float markerWidth = 7f;
 	[Export] float markerHitboxWidth = 30;
 	[Export] Color beatMarkerColor;
@@ -22,7 +23,7 @@ public partial class BeatMap : Control {
 			return time.CompareTo(other.time);
 		}
 	}
-	public SortedList<float, BeatMarker> beats = new();
+	public SortedList<float, BeatMarker> beats = [];
 	private BeatMarker hoveredMarker = null;
 
 	public override void _Ready() {
@@ -71,9 +72,7 @@ public partial class BeatMap : Control {
 		if(@event is InputEventMouseButton mouse && mouse.IsPressed()) {
 			if(mouse.ButtonIndex == MouseButton.Left && hoveredMarker == null) {
 				float mouseTime = GetLocalMousePosition().X / globals.PixelsPerSecond();
-				beats.Add(mouseTime, NewBeatMarker(mouseTime));
-				
-				UpdateBeatHighlight();
+				AddBeatMarker(mouseTime);
 				GetViewport().SetInputAsHandled();
 			} else if(mouse.ButtonIndex == MouseButton.Right && hoveredMarker != null) {
 				RemoveBeatMarker(hoveredMarker);
@@ -82,9 +81,22 @@ public partial class BeatMap : Control {
 		}
 	}
 
+	public void AddBeatMarker(float time) {
+		float closestDistance = float.MaxValue;
+		foreach(var t in beats.Keys) { // If performance is an issue, binary search would be an easy fit here
+			closestDistance = Mathf.Min(Mathf.Abs(time - t), closestDistance);
+		}
+
+		if(closestDistance < maximumBeatProximity) return;
+		beats.Add(time, NewBeatMarker(time));
+
+		UpdateBeatHighlight();
+	}
 	private BeatMarker NewBeatMarker(float time) {
-		var b = new BeatMarker { time = time };
-		b.icon = new ColorRect();
+		var b = new BeatMarker {
+			time = time,
+			icon = new ColorRect()
+		};
 		b.icon.Modulate = beatMarkerColor;
 		AddChild(b.icon);
 		b.icon.Size = new Vector2(markerWidth, (GetParent() as Control).Size.Y);
